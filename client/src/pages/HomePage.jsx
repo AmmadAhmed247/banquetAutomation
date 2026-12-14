@@ -1,521 +1,470 @@
-import React, { useState } from "react";
-import {
-  Bot, MessageCircle, Database, Globe, Smartphone, Wallet,
-  ArrowRight, ArrowUpRight, Menu, X, Terminal, Activity, UserCheck, Play,
-  Mic, MessageSquare
-} from "lucide-react";
-import { ReviewCard, REVIEWS } from "../components/clientReviews.jsx";
+import { useEffect, useRef, useState } from "react";
+import { Users, Mic, Bot, MessageCircle, Repeat, Code2, Globe, Smartphone, ArrowRight, Star, Clock, Sparkles, CheckCircle2, Mail, PhoneCall, Puzzle, Pause, Play } from "lucide-react";
 
-const WA_IMG = "https://d8j0ntlcm91z4.cloudfront.net/user_3HrL189N3SZfcJ1cBXy3Vk0GNFp/hf_20260818_112201_250fe9f2-6466-43e2-a17c-66cf9f37c7c7.png";
-const CRYPTO_IMG = "https://d8j0ntlcm91z4.cloudfront.net/user_3HrL189N3SZfcJ1cBXy3Vk0GNFp/hf_20260818_112205_bbdaa6f7-ca47-496d-940d-cf0de5c27703.png";
-const STREAK_IMG = "https://d8j0ntlcm91z4.cloudfront.net/user_3HrL189N3SZfcJ1cBXy3Vk0GNFp/hf_20260818_113527_290afeae-e608-4795-ad9d-c645c6f1e321.png";
+// Replace with your real details
+const WHATSAPP = "https://wa.me/923133125027";
+const EMAIL = "ammadwork123@gmail.com";
 
-const FONTS = `
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
-.font-display { font-family: 'Space Grotesk', sans-serif; }
-.font-body { font-family: 'Inter', sans-serif; }
-.font-mono { font-family: 'JetBrains Mono', monospace; }
-@keyframes marquee-l { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@keyframes marquee-r { from { transform: translateX(-50%); } to { transform: translateX(0); } }
-.marquee-l { animation: marquee-l 38s linear infinite; }
-.marquee-r { animation: marquee-r 38s linear infinite; }
-.marquee-wrap:hover .marquee-l, .marquee-wrap:hover .marquee-r { animation-play-state: paused; }
-@keyframes pulse-dot { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
-.pulse { animation: pulse-dot 1.8s ease-in-out infinite; }
-@keyframes drift { 0% { transform: scale(1.15) translate(-2%, -1%) rotate(0deg); } 50% { transform: scale(1.3) translate(2%, 2%) rotate(1deg); } 100% { transform: scale(1.15) translate(-2%, -1%) rotate(0deg); } }
-.drift-bg { animation: drift 14s ease-in-out infinite; }
-@keyframes sweep { 0% { transform: translateX(-40%) skewX(-12deg); opacity: 0; } 10% { opacity: 0.5; } 50% { opacity: 0.5; } 90% { opacity: 0; } 100% { transform: translateX(140%) skewX(-12deg); opacity: 0; } }
-.sweep { animation: sweep 6s ease-in-out infinite; }
-@keyframes scroll-dot { 0%,100% { transform: translateY(0); opacity: 1; } 50% { transform: translateY(6px); opacity: 0.4; } }
-.scroll-dot { animation: scroll-dot 1.8s ease-in-out infinite; }
-
-/* Interactive Demo Animations */
-@keyframes eq-wave { 0%, 100% { height: 4px; opacity: 0.4; } 50% { height: 24px; opacity: 1; } }
-.wave-1 { animation: eq-wave 0.6s ease-in-out infinite; }
-.wave-2 { animation: eq-wave 0.4s ease-in-out 0.1s infinite; }
-.wave-3 { animation: eq-wave 0.8s ease-in-out 0.2s infinite; }
-.wave-4 { animation: eq-wave 0.5s ease-in-out 0.15s infinite; }
-
-@keyframes fade-slide-up {
-  0% { transform: translateY(10px) scale(0.98); opacity: 0; }
-  100% { transform: translateY(0) scale(1); opacity: 1; }
-}
-.animate-entry { animation: fade-slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-`;
+const NAV = [["Services", "services"], ["Automation", "automation"], ["Process", "process"], ["Contact", "contact"]];
 
 const SERVICES = [
-  { icon: Bot, n: "01", title: "AI Agents", desc: "Agents that qualify leads and answer questions around the clock." },
-  { icon: MessageCircle, n: "02", title: "WhatsApp Business API", desc: "Booking, reminders and support automated on Meta's Cloud API." },
-  { icon: Database, n: "03", title: "CRM Systems", desc: "Pipelines and dashboards built around how your team actually sells." },
-  { icon: Globe, n: "04", title: "Websites", desc: "Fast, conversion-focused sites that turn traffic into booked calls." },
-  { icon: Smartphone, n: "05", title: "Mobile Apps", desc: "iOS and Android apps for internal tools or customer products." },
-  { icon: Wallet, n: "06", title: "Crypto Payment Gateways", desc: "Gateways that settle straight into your existing checkout." },
+  ["Voice AI agents", "Answer and make calls, book appointments and qualify leads, day or night."],
+  ["Custom AI agents", "An assistant built around your daily tasks: research, replies, reports and follow-ups."],
+  ["WhatsApp automation", "Instant replies, order updates, reminders and lead capture inside WhatsApp."],
+  ["Repetitive task automation", "Data entry, invoicing and copy-paste work handled without your team."],
+  ["Custom software", "Dashboards, CRMs and internal tools shaped to how you already work."],
+  ["Websites", "Fast, clear sites that turn visitors into enquiries."],
+  ["Mobile apps", "Android and iOS apps, from first screen to app store launch."],
 ];
 
-function Marquee() {
-  const rowA = [...REVIEWS, ...REVIEWS];
+const STEPS = [
+  ["We listen", "You show us the work that eats your time."],
+  ["We map it", "We pick the tasks worth automating first and agree on scope and price."],
+  ["We build", "You test a working version early and ask for changes."],
+  ["We run it", "We launch, watch how it performs and keep improving it."],
+];
 
+
+const ROWS = [
+  ["01", "Turn repetitive work into work that runs itself", "Invoices, data entry, reminders and follow-ups happen without anyone chasing them.", "New client", ["Request received", "Owner assigned", "Welcome message sent", "Sheet updated"]],
+  ["02", "Talk to every customer, at any hour", "Voice agents and WhatsApp automation reply, book and hand over to your team when needed.", "WhatsApp chat", ["“Is this available?”", "“Yes. Shall I reserve it?”", "“Please do.”", "Order added to your system"]],
+  ["03", "Software shaped around your business", "Custom tools, websites and mobile apps that connect to the agents doing the work.", "Your dashboard", ["Leads in one list", "Tasks by owner", "Call summaries", "Daily report"]],
+];
+
+const TOOLS = ["WhatsApp", "Google Workspace", "Slack", "Notion", "HubSpot", "Zapier", "Stripe", "Shopify"];
+
+const INDUSTRIES = ["Clinics", "Real estate", "Online stores", "Restaurants", "Agencies", "Schools", "Logistics"];
+
+const ICONS = [Mic, Bot, MessageCircle, Repeat, Code2, Globe, Smartphone];
+
+const REVIEWS = [
+  ["teamstackxyz", "Thailand", 5, "3 days", "Really matched the level of hustle we needed on a last minute project, truly thankful he could turn it around in the time we needed, currently spinning up a second project with him right now, highly recommended for anything web3 payments related."],
+  ["richardhowar876", "United States", 5, "4 days", "Great job! Seller was very informative and helpful. End product came out great! Highly recommend"],
+  ["aaron3123", "United States", 5, "3 weeks", "Ahmad is very professional and solution-based any obstacle that presented itself Ahmad displayed great problem solving skills"],
+  ["aziz_mudhi", "Saudi Arabia", 5, "2 weeks", "Thank you ahmed"],
+];
+
+const JOBS = [[PhoneCall, "Calls"], [MessageCircle, "Chats"], [Mail, "Emails"], [Repeat, "Data entry"], [Globe, "Leads"], [Clock, "Reminders"]];
+
+// Endless row: two identical halves, moved by exactly one half
+const Loop = ({ items, render, speed, repeat = 1 }) => {
+  const half = Array.from({ length: repeat }, () => items).flat();
   return (
-    <section id="reviews" className="border-y border-zinc-200 bg-zinc-50 py-20">
-      <div className="mx-auto mb-12 max-w-6xl px-6">
-        <p className="font-mono text-xs uppercase tracking-widest text-emerald-600">Client feedback</p>
-        <h2 className="mt-3 font-display text-3xl font-semibold text-zinc-900 md:text-4xl">
-          What clients say after we ship.
-        </h2>
+    <div className="loop">
+      <div className="rail" style={{ animationDuration: `${speed}s` }}>
+        {[...half, ...half].map((item, i) => (
+          <div className="slide" key={i} aria-hidden={i >= items.length}>{render(item, i % items.length)}</div>
+        ))}
       </div>
-
-      <div
-        className="marquee-wrap flex flex-col gap-5 overflow-hidden"
-        style={{
-          maskImage: "linear-gradient(to right, transparent, black 8%, black 92%, transparent)",
-          WebkitMaskImage: "linear-gradient(to right, transparent, black 8%, black 92%, transparent)",
-        }}
-      >
-        <div className="flex w-max gap-5 marquee-l">
-          {rowA.map((r, i) => (
-            <ReviewCard key={`a-${i}`} r={r} index={i} />
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Logo() {
-  return (
-    <div className="flex h-8 w-8 items-center justify-center">
-      <img src="./symbol.svg" alt="Vanexta" className="h-full w-full object-contain" />
     </div>
   );
-}
+};
 
-function NavBar() {
-  const [open, setOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState("home");
+// The same cubes are drawn twice and clipped in half, so they change at the AI gate
+const Belt = ({ done }) => (
+  <div className={`belt ${done ? "done" : "todo"}`} aria-hidden="true">
+    {JOBS.map(([Icon, label], i) => (
+      <div className="mover" key={label} style={{ animationDelay: `${-i * 3}s` }}>
+        <div className="cube">
+          <div className="face front">{done ? <CheckCircle2 size={34} /> : <Icon size={34} />}<span>{label}</span></div>
+          <div className="face side" />
+          <div className="face lid" />
+        </div>
+      </div>
+    ))}
+  </div>
+);
 
-  const navItems = [
-    { id: "home", label: "Home", href: "#" },
-    { id: "services", label: "Services", href: "#services" },
-    { id: "reviews", label: "Reviews", href: "#reviews" },
-  ];
+// "How we work": a road that draws itself as the visitor scrolls
+const Road = () => {
+  const box = useRef(null);
+  const line = useRef(null);
+  const dot = useRef(null);
+  const [size, setSize] = useState({ w: 1000, h: 1500 });
+  const [reached, setReached] = useState(0);
+  const { w, h } = size;
+  const small = w < 700;
+  const cx = small ? 34 : w / 2;
+  const amp = small ? 14 : Math.min(130, w * 0.12);
+  const points = [[cx, 0], ...STEPS.map((_, i) => [cx + (i % 2 ? -amp : amp), (h * (2 * i + 1)) / 8]), [cx, h]];
+  const d = points.slice(1).reduce((path, [x, y], i) => {
+    const [px, py] = points[i];
+    const mid = (py + y) / 2;
+    return `${path} C ${px} ${mid}, ${x} ${mid}, ${x} ${y}`;
+  }, `M ${cx} 0`);
+
+  useEffect(() => {
+    const measure = () => setSize({ w: box.current.clientWidth, h: box.current.clientHeight });
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+
+  useEffect(() => {
+    const update = () => {
+      const top = box.current.getBoundingClientRect().top;
+      const progress = Math.min(1, Math.max(0, (window.innerHeight * 0.6 - top) / h));
+      const length = line.current.getTotalLength();
+      const tip = line.current.getPointAtLength(length * progress);
+      line.current.style.strokeDasharray = length;
+      line.current.style.strokeDashoffset = length * (1 - progress);
+      dot.current.setAttribute("transform", `translate(${tip.x} ${tip.y})`);
+      setReached(STEPS.filter((_, i) => tip.y >= (h * (2 * i + 1)) / 8 - 40).length);
+    };
+    update();
+    window.addEventListener("scroll", update, true);
+    return () => window.removeEventListener("scroll", update, true);
+  }, [d, h]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-zinc-200 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5">
-        <a href="#" onClick={() => setActiveTab("home")} className="flex items-center gap-2.5">
-          <Logo />
-          <span className="font-display text-lg font-semibold tracking-tight text-zinc-900">Vanexta</span>
-        </a>
-
-        <nav className="hidden items-center gap-1 rounded-full border border-zinc-200 bg-zinc-50 p-1 md:flex">
-          {navItems.map((item) => (
-            <a
-              key={item.id}
-              href={item.href}
-              onClick={() => setActiveTab(item.id)}
-              className={`rounded-full px-4 py-1.5 font-body text-sm transition-all duration-200 ${
-                activeTab === item.id
-                  ? "bg-white text-zinc-900 shadow-sm font-medium"
-                  : "text-zinc-500 hover:text-zinc-900"
-              }`}
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-
-        <a href="/book" className="hidden items-center gap-1.5 rounded-full bg-zinc-900 px-4 py-2 font-body text-sm font-medium text-white hover:bg-zinc-800 transition-colors md:flex">
-          Book a call <ArrowRight size={14} />
-        </a>
-
-        <button className="text-zinc-700 md:hidden" onClick={() => setOpen(!open)}>
-          {open ? <X size={22} /> : <Menu size={22} />}
-        </button>
-      </div>
-
-      {open && (
-        <div className="border-t border-zinc-200 px-6 py-4 md:hidden">
-          {navItems.map((item) => (
-            <a
-              key={item.id}
-              href={item.href}
-              onClick={() => {
-                setActiveTab(item.id);
-                setOpen(false);
-              }}
-              className={`block w-full py-2 text-left font-body text-sm ${
-                activeTab === item.id ? "font-semibold text-zinc-900" : "text-zinc-700"
-              }`}
-            >
-              {item.label}
-            </a>
-          ))}
-          <a href="/book" onClick={() => setOpen(false)} className="mt-2 block w-full rounded-full bg-zinc-900 px-4 py-2 text-center font-body text-sm font-medium text-white">
-            Book a call
-          </a>
-        </div>
-      )}
-    </header>
+    <div className="road" ref={box}>
+      <svg width={w} height={h} aria-hidden="true">
+        <path className="asphalt" d={d} />
+        <path className="lane" d={d} />
+        <path className="drawn" d={d} ref={line} />
+        <g ref={dot}><circle className="halo" r="24" /><circle className="tip" r="10" /></g>
+      </svg>
+      {STEPS.map(([title, text], i) => {
+        const left = !small && i % 2 === 0;
+        return (
+          <div key={title} className={`stop ${left ? "left" : ""} ${i < reached ? "on" : ""}`}
+            style={{ top: (h * (2 * i + 1)) / 8, ...(small ? { left: 80, right: 0 } : left ? { left: 0, width: cx - 70 } : { right: 0, width: cx - 70 }) }}>
+            <span>Step {i + 1}</span>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </div>
+        );
+      })}
+    </div>
   );
-}
+};
 
-const STATS = [
-  { value: "06", label: "Core services" },
-  { value: "<24h", label: "Response time" },
-  { value: "100%", label: "WhatsApp-native" },
+const FEED = [
+  [PhoneCall, "Call answered", "Voice agent booked a visit"],
+  [MessageCircle, "WhatsApp reply", "Customer got an answer"],
+  [Mail, "Invoice sent", "No typing needed"],
+  [Users, "Lead captured", "Saved to your CRM"],
+  [Clock, "Reminder set", "Follow-up scheduled"],
 ];
 
-function Hero() {
+const css = `
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
+.vx{--ink:#121212;--muted:#66655f;--soft:#f4f3ef;--accent:#f5c84b;background:#fff;color:var(--ink);font:400 1.05rem/1.65 Manrope,system-ui,sans-serif}
+.vx *{box-sizing:border-box;margin:0;padding:0}
+.vx h1,.vx h2,.vx h3{font-weight:600;line-height:1.08;letter-spacing:-.035em;text-wrap:balance}
+.vx h1{font-size:clamp(2.8rem,7vw,5.8rem)}
+.vx h2{font-size:clamp(2rem,4.2vw,3.4rem);max-width:20ch}
+.vx h3{font-size:1.35rem;margin-bottom:10px}
+.vx a{color:inherit;text-decoration:none}
+.vx svg{flex-shrink:0;vertical-align:middle}
+.vx .wrap{max-width:1200px;margin:0 auto;padding-inline:clamp(20px,4vw,40px)}
+.vx section{padding-top:clamp(96px,13vw,180px)}
+.vx section,.vx .split{scroll-margin-top:90px}
+.vx nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.85);backdrop-filter:blur(12px)}
+.vx nav .wrap{display:flex;justify-content:space-between;align-items:center;height:88px}
+.vx .logo{font-size:1.4rem;font-weight:700;letter-spacing:-.03em}
+.vx .links{display:flex;gap:40px;color:var(--muted)}
+.vx .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:99px;padding:14px 28px;font:600 1rem Manrope,sans-serif;cursor:pointer}
+.vx .ghost{background:transparent;color:var(--ink);border-color:#d8d6ce}
+.vx a:focus-visible,.vx button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.vx .top{text-align:center;padding-top:clamp(72px,10vw,130px)}
+.vx .top h1{max-width:14ch;margin:24px auto 0}
+.vx .lead{font-size:1.15rem;color:var(--muted);max-width:54ch;margin-top:28px}
+.vx .top .lead{margin-inline:auto}
+.vx .row{display:flex;gap:14px;flex-wrap:wrap;margin-top:40px}
+.vx .top .row,.vx .cta .row{justify-content:center}
+.vx .wave{display:flex;gap:4px;align-items:center;height:48px;margin-bottom:12px}
+.vx .wave i{width:4px;border-radius:4px;background:var(--ink);animation:vx 1.1s ease-in-out infinite alternate}
+@keyframes vx{from{height:8px}to{height:40px}}
+.vx .marquee{overflow:hidden;margin-top:120px;color:#a5a39a}
+.vx .track{display:flex;width:max-content;animation:slide 40s linear infinite reverse;font-size:1.4rem;font-weight:600}
+.vx .track span{padding:0 48px}
+@keyframes slide{to{transform:translateX(-50%)}}
+.vx .card{background:var(--soft);border-radius:24px;padding:36px;display:flex;flex-direction:column;justify-content:space-between;gap:56px}
+.vx .card p,.vx .split .lead{color:var(--muted)}
+.vx .split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,8vw,112px);align-items:center}
+.vx .split:nth-of-type(even)>div:first-child{order:2}
+.vx .num{display:block;color:var(--muted);margin-bottom:20px}
+.vx .split h2{font-size:clamp(1.9rem,3.4vw,2.8rem)}
+.vx .mock{background:var(--soft);border-radius:28px;padding:clamp(24px,5vw,56px);display:grid;gap:12px}
+.vx .mock h3{margin-bottom:16px}
+.vx .mock p{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:18px 20px}
+.vx .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:64px}
+.vx .tools div{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:18px;padding:28px;font-weight:600}
+.vx .quote{background:var(--soft);border-radius:24px;padding:36px;display:flex;flex-direction:column;justify-content:space-between;gap:32px}
+.vx .stars{display:flex;gap:4px;color:#d89400;margin-bottom:20px}
+.vx .meta{display:flex;justify-content:space-between;align-items:end;gap:12px;font-size:.95rem;line-height:1.5}
+.vx .cta{background:var(--ink);color:#fff;text-align:center;border-radius:32px;padding:clamp(72px,10vw,140px) 24px}
+.vx .cta h2{margin:0 auto 20px}
+.vx .cta p{color:#bbb9b0}
+.vx .cta .btn{background:#fff;color:var(--ink);border-color:#fff}
+.vx .cta .ghost{background:transparent;color:#fff;border-color:#555}
+.vx footer{padding:120px 0 40px}
+.vx .big{font-size:clamp(4rem,18vw,14rem);font-weight:700;line-height:1;letter-spacing:-.065em;text-align:center;margin-bottom:56px}
+.vx footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;color:var(--muted)}
+.vx .loop{overflow:hidden;margin-top:64px;text-align:left}
+.vx .rail{display:flex;width:max-content;animation-name:slide;animation-timing-function:linear;animation-iteration-count:infinite;animation-direction:reverse}
+.vx .loop:hover .rail,.vx .loop:focus-within .rail{animation-play-state:paused}
+.vx .slide{display:flex;width:min(360px,80vw);margin-right:24px}
+.vx .slide>*{flex:1}
+.vx .quote{font-size:1.05rem}
+.vx .factory{position:relative;height:320px;margin-top:64px;background:var(--soft);border-radius:32px;overflow:hidden}
+.vx .belt{position:absolute;inset:0;perspective:900px}
+.vx .todo{clip-path:inset(0 50% 0 0)}
+.vx .done{clip-path:inset(0 0 0 50%)}
+.vx .factory::after{content:"";position:absolute;left:0;right:0;top:218px;height:14px;background:repeating-linear-gradient(90deg,#c9c6ba 0 24px,#dedbd0 24px 48px)}
+.vx .mover{position:absolute;top:104px;left:-140px;transform-style:preserve-3d;animation:travel 18s linear infinite}
+@keyframes travel{to{left:calc(100% + 40px)}}
+.vx .cube{position:relative;width:100px;height:100px;transform-style:preserve-3d;transform:rotateX(-16deg) rotateY(-28deg)}
+.vx .face{position:absolute;inset:0;border-radius:8px;background:#fff}
+.vx .front{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transform:translateZ(50px);font-size:.8rem;font-weight:700}
+.vx .side{transform:rotateY(90deg) translateZ(50px);background:#d5d2c6}
+.vx .lid{transform:rotateX(90deg) translateZ(50px);background:#ebe9e0}
+.vx .done .front{background:var(--accent)}
+.vx .done .side{background:#c99d1f}
+.vx .done .lid{background:#ffdc78}
+.vx .gate{position:absolute;left:50%;top:50%;z-index:2;transform:translate(-50%,-50%);width:150px;height:220px;border-radius:24px;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:700;box-shadow:14px 14px 0 rgba(0,0,0,.14)}
+.vx .loop{-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.vx .factory::after{animation:roll 1s linear infinite}
+@keyframes roll{to{background-position:48px 0}}
+.vx .gate{animation:pulse 3s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(245,200,75,.9)}100%{box-shadow:0 0 0 30px rgba(245,200,75,0)}}
+.vx .gate svg{animation:bob 1.5s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-8px) rotate(6deg)}}
+.vx .toggle{position:fixed;right:18px;bottom:18px;z-index:9;display:flex;padding:12px;border-radius:99px;border:1px solid #d8d6ce;background:#fff;cursor:pointer}
+.vx.paused *,.vx.paused *::after{animation-play-state:paused!important}
+.vx .top{position:relative;padding-top:72px}
+.vx{isolation:isolate}
+.vx .top h1{font-size:clamp(2.6rem,6vw,5rem);margin-inline:auto;max-width:14ch}
+.vx .checks{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px;list-style:none;margin-top:36px;color:var(--muted);font-size:.95rem}
+.vx .checks li{display:flex;gap:8px;align-items:center}
+.vx .road{position:relative;height:1500px;margin-top:64px}
+.vx .road svg{position:absolute;left:0;top:0;overflow:visible;fill:none}
+.vx .road path{fill:none;stroke-linecap:round}
+.vx .asphalt{stroke:#1d1d1b;stroke-width:44}
+.vx .lane{stroke:#fff;stroke-width:2;stroke-dasharray:14 16;opacity:.55}
+.vx .drawn{stroke:var(--accent);stroke-width:8}
+.vx .tip{fill:var(--accent);stroke:#fff;stroke-width:4}
+.vx .halo{fill:var(--accent);animation:halo 1.6s ease-out infinite}
+@keyframes halo{from{opacity:.6;r:10px}to{opacity:0;r:34px}}
+.vx .stop{position:absolute;max-width:380px;opacity:.25;transform:translateY(calc(-50% + 30px));transition:opacity .5s,transform .5s}
+.vx .stop.on{opacity:1;transform:translateY(-50%)}
+.vx .stop.left{text-align:right}
+.vx .stop.left:not(.on),.vx .stop.left.on{margin-left:0}
+.vx .stop span{display:inline-block;background:var(--accent);border-radius:99px;padding:5px 14px;font-weight:700;font-size:.85rem;margin-bottom:14px}
+.vx .stop h3{font-size:clamp(1.4rem,3vw,2.2rem)}
+.vx .stop p{color:var(--muted)}
+.vx .progress{position:fixed;left:0;top:0;width:100%;height:4px;background:var(--accent);transform:scaleX(0);transform-origin:left;z-index:10}
+.vx .top{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;text-align:left;padding-top:32px}
+.vx .top::before{display:none}
+.vx .top h1{font-size:clamp(2.8rem,5.6vw,5rem);margin:0;max-width:12ch}
+.vx .top .lead{margin-inline:0}
+.vx .top .row,.vx .top .checks{justify-content:flex-start}
+.vx .feed{height:600px;overflow:hidden;background:var(--accent);border-radius:36px;padding:0 20px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.vx .lanes{display:flex;flex-direction:column;animation:rise 22s linear infinite}
+.vx .l1{animation-direction:reverse;animation-duration:28s}
+@keyframes rise{to{transform:translateY(-50%)}}
+.vx .event{background:#fff;border-radius:20px;padding:22px;margin-bottom:16px;min-height:160px;display:flex;flex-direction:column;justify-content:flex-end;line-height:1.4}
+.vx .event svg{margin-bottom:auto}
+.vx .event span{color:var(--muted);font-size:.9rem}
+.vx .bands{position:relative;height:200px;overflow:hidden;margin-top:56px}
+.vx .band{position:absolute;left:-5%;width:110%;top:66px;padding:18px 0;font-size:1.3rem;font-weight:700;white-space:nowrap}
+.vx .band span{display:inline-flex;align-items:center;gap:14px}
+.vx .b0{background:var(--accent);transform:rotate(3deg)}
+.vx .b1{background:var(--ink);color:#fff;transform:rotate(-3deg)}
+.vx .b0 .track{animation-direction:normal}
+.vx .reveal{opacity:0;translate:0 48px;transition:opacity .9s ease,translate .9s cubic-bezier(.2,.7,.2,1)}
+.vx .reveal.in{opacity:1;translate:0 0}
+html.lenis,html.lenis body{height:auto}
+html.lenis{scroll-behavior:auto!important}
+@media(max-width:860px){
+.vx .top{grid-template-columns:1fr}
+.vx .feed{height:440px}
+.vx .gate{width:104px;height:200px;font-size:.85rem}
+.vx .links{display:none}
+.vx .split>div:first-child{order:0!important}
+.vx .tools{grid-template-columns:1fr 1fr}
+}
+`;
+
+export default function Vanexta() {
+  const lenis = useRef(null);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused) return;
+    let frame, stopped = false;
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js";
+    script.onload = () => {
+      if (stopped || !window.Lenis) return;
+      lenis.current = new window.Lenis({ lerp: 0.075, wheelMultiplier: 0.95 });
+      const raf = (t) => { lenis.current.raf(t); frame = requestAnimationFrame(raf); };
+      frame = requestAnimationFrame(raf);
+    };
+    document.body.appendChild(script);
+    return () => {
+      stopped = true;
+      cancelAnimationFrame(frame);
+      lenis.current?.destroy();
+      lenis.current = null;
+      script.remove();
+    };
+  }, [paused]);
+
+  const bar = useRef(null);
+  useEffect(() => {
+    const sections = document.querySelectorAll(".vx section");
+    const seen = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add("in")),
+      { threshold: 0.05 }
+    );
+    sections.forEach((el) => { el.classList.add("reveal"); seen.observe(el); });
+    const progress = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
+    };
+    window.addEventListener("scroll", progress);
+    return () => { seen.disconnect(); window.removeEventListener("scroll", progress); };
+  }, []);
+
+  const go = (id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (lenis.current) lenis.current.scrollTo(el, { offset: -90 });
+    else el.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
-    <section className="relative min-h-[92vh] overflow-hidden border-b border-zinc-200 bg-white">
-      <div className="absolute inset-0 overflow-hidden">
-        <img src={STREAK_IMG} alt="" className="drift-bg h-full w-full object-cover" />
-        <div className="sweep absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/70 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-b from-white/50 via-white/70 to-white" />
-      </div>
-
-      <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-between px-6 pb-10 pt-8">
-        <div className="flex items-center justify-between" />
-
-        <div className="py-16 md:py-24">
-          <p className="font-display text-xl font-light text-zinc-400 md:text-2xl">We build the</p>
-          <h1 className="mt-2 font-display text-6xl font-medium leading-[0.95] tracking-tight text-zinc-900 md:text-8xl">
-            Systems That<br />Turn Traffic Into<br /><span className="text-emerald-600">Booked</span> Customers
-          </h1>
-          <p className="mt-8 max-w-md font-body text-lg text-zinc-600">
-            AI agents, WhatsApp automation, CRMs, websites, mobile apps and crypto payment gateways.
-          </p>
-        </div>
-
-        <div className="flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
-          <a href="/book" className="flex w-fit items-center gap-2 rounded-full bg-zinc-900 px-6 py-3 font-body font-medium text-white hover:bg-zinc-800 transition-colors">
-            Book a free call <ArrowRight size={16} />
-          </a>
-
-          <div className="flex gap-10">
-            {STATS.map((s) => (
-              <div key={s.label} className="text-right">
-                <p className="font-display text-3xl font-semibold text-zinc-900 md:text-4xl">{s.value}</p>
-                <p className="mt-1 font-mono text-[10px] uppercase tracking-widest text-zinc-500">{s.label}</p>
-              </div>
+    <div className={paused ? "vx paused" : "vx"}>
+      <button className="toggle" onClick={() => setPaused(!paused)} aria-label={paused ? "Play animations" : "Pause animations"}>
+        {paused ? <Play size={18} /> : <Pause size={18} />}
+      </button>
+      <style>{css}</style>
+      <div className="progress" ref={bar} />
+      <nav>
+        <div className="wrap">
+          <span className="logo">Vanexta</span>
+          <div className="links">
+            {NAV.map(([label, id]) => (
+              <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); go(id); }}>{label}</a>
             ))}
           </div>
+          <a className="btn" href={WHATSAPP} target="_blank" rel="noreferrer">Book a demo</a>
         </div>
-      </div>
+      </nav>
 
-      <div className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 md:flex">
-        <span className="flex h-8 w-5 items-start justify-center rounded-full border border-zinc-300 p-1">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 scroll-dot" />
-        </span>
-      </div>
-    </section>
-  );
-}
-
-function Services() {
-  return (
-    <section id="services" className="mx-auto max-w-6xl px-6 py-24">
-      <div className="mb-4 flex items-end justify-between">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-emerald-600">What we build</p>
-          <h2 className="mt-3 font-display text-3xl font-semibold text-zinc-900 md:text-4xl">One team, every piece of your stack.</h2>
+      <header className="wrap top">
+        <div className="intro">
+        <h1>Work smarter. Automate more. Grow faster.</h1>
+        <p className="lead">Vanexta builds voice agents, custom AI assistants, software, websites and apps that take repetitive work off your team.</p>
+        <div className="row">
+          <button className="btn" onClick={() => go("contact")}>Get started <ArrowRight size={18} /></button>
+          <button className="btn ghost" onClick={() => go("services")}>Explore services</button>
         </div>
+        <ul className="checks">
+          {["Voice AI agents", "WhatsApp automation", "Custom software", "Websites and mobile apps"].map((t) => <li key={t}><CheckCircle2 size={18} />{t}</li>)}
+        </ul>
       </div>
-      <div className="mt-10 divide-y divide-zinc-200 border-t border-zinc-200">
-        {SERVICES.map(({ icon: Icon, n, title, desc }) => (
-          <div key={n} className="group grid grid-cols-[auto_1fr] items-center gap-6 py-6 md:grid-cols-[3rem_auto_1fr_2.5rem] md:gap-8">
-            <span className="font-mono text-sm text-zinc-400">{n}</span>
-            <div className="hidden h-9 w-9 items-center justify-center rounded-lg bg-zinc-100 text-zinc-700 group-hover:bg-emerald-50 group-hover:text-emerald-600 transition-colors md:flex">
-              <Icon size={18} />
+        <div className="feed" aria-hidden="true">
+          {[0, 1].map((col) => (
+            <div className={`lanes l${col}`} key={col}>
+              {[...FEED, ...FEED].map(([Icon, title, text], n) => (
+                <div className="event" key={n}><Icon size={22} /><b>{title}</b><span>{text}</span></div>
+              ))}
             </div>
-            <div>
-              <h3 className="font-display text-lg font-semibold text-zinc-900">{title}</h3>
-              <p className="mt-1 font-body text-sm text-zinc-600">{desc}</p>
+          ))}
+        </div>
+      </header>
+
+      <div className="bands" aria-hidden="true">
+        {["b0", "b1"].map((b) => (
+          <div className={`band ${b}`} key={b}>
+            <div className="track">
+              {[...SERVICES, ...SERVICES].map(([title], n) => <span key={n}>{title}</span>)}
             </div>
-            <ArrowUpRight size={18} className="hidden justify-self-end text-zinc-300 group-hover:text-emerald-600 transition-colors md:block" />
           </div>
         ))}
       </div>
-    </section>
-  );
-}
 
-/* --- Human-Readable Interactive System Demo --- */
-function SystemTerminalDemo() {
-  const [selectedTab, setSelectedTab] = useState("whatsapp"); 
-  const [isRunning, setIsRunning] = useState(false);
-  const [stepState, setStepState] = useState(0);
+      <section className="wrap center">
+        <h2>Tasks go in. Finished work comes out.</h2>
+        <div className="factory" role="img" aria-label="Calls, chats, emails and other tasks passing through Vanexta AI and coming out completed">
+          <Belt />
+          <Belt done />
+          <div className="gate"><Bot size={40} strokeWidth={1.5} />Vanexta AI</div>
+        </div>
+      </section>
 
-  const [metrics, setMetrics] = useState({ leadsBooked: 247, latency: "< 1s", accuracy: "99.8%" });
-  const [voiceStream, setVoiceStream] = useState([]);
-  const [waStream, setWaStream] = useState([{ role: "agent", text: "Welcome to Vanexta! How can we help scale your systems today?", actions: ["Book Discovery Call", "View Services"] }]);
-  
-  const [crmLeads, setCrmLeads] = useState([
-    { id: 1, name: "Alexander Vance", contact: "+1 (415) 890-2100", channel: "Voice Call", req: "Strategy Consultation", slot: "Tomorrow @ 3:30 PM", status: "Confirmed" },
-  ]);
+      <div className="marquee">
+        <div className="track">{[...INDUSTRIES, ...INDUSTRIES].map((x, i) => <span key={i}>{x}</span>)}</div>
+      </div>
 
-  const runSimulation = () => {
-    setIsRunning(true);
-    setStepState(1);
-    
-    if (selectedTab === "voice") {
-      setVoiceStream([]);
-      setTimeout(() => { setStepState(2); setVoiceStream([{ role: "user", text: "Hi, I want to book a call to discuss automating my sales team." }]); }, 1500);
-      setTimeout(() => { setVoiceStream(p => [...p, { role: "agent", text: "I can absolutely help with that. I have an opening this Thursday at 2:00 PM EST. Should I lock that in for you?" }]); }, 3500);
-      setTimeout(() => { setVoiceStream(p => [...p, { role: "user", text: "Yes, book it under Marcus Brody." }]); }, 5500);
-      setTimeout(() => { 
-        setStepState(3); 
-        setVoiceStream(p => [...p, { role: "agent", text: "You're all set! Marcus Brody is booked for Thursday. I've sent the details directly to the CRM." }]); 
-        pushToCrm("Marcus Brody", "+1 (305) 789-0112", "Voice Call", "Sales Automation", "Thursday @ 2:00 PM");
-      }, 7500);
-    } else {
-      setWaStream([{ role: "agent", text: "Welcome to Vanexta! How can we help scale your systems today?", actions: ["Book Discovery Call", "View Services"] }]);
-      setTimeout(() => { setWaStream(p => [...p, { role: "user", text: "Book Discovery Call" }]); }, 1200);
-      setTimeout(() => { setWaStream(p => [...p, { role: "agent", text: "Great! I have an opening on Tuesday, Nov 12th with our lead engineer. Should I hold this slot for Sarah Jenkins?" }]); }, 2800);
-      setTimeout(() => { setWaStream(p => [...p, { role: "user", text: "Yes, that works perfectly." }]); }, 4500);
-      setTimeout(() => { 
-        setWaStream(p => [...p, { role: "agent", text: "Booking confirmed!", verified: true }]); 
-        pushToCrm("Sarah Jenkins", "+44 7700 900077", "WhatsApp", "System Scoping", "Nov 12 @ 10:00 AM");
-      }, 6200);
-    }
-  };
+      
 
-  const pushToCrm = (name, contact, channel, req, slot) => {
-    setCrmLeads(p => [{ id: Date.now(), name, contact, channel, req, slot, status: "Confirmed", fresh: true }, ...p]);
-    setMetrics(p => ({ ...p, leadsBooked: p.leadsBooked + 1 }));
-    setIsRunning(false);
-  };
+      <section className="wrap" id="services">
+        <h2>Everything you need to automate, from one team</h2>
+        <Loop items={SERVICES} speed={45} render={([title, text], i) => {
+          const Icon = ICONS[i];
+          return (
+            <article className="card">
+              <Icon size={32} strokeWidth={1.5} />
+              <div><h3>{title}</h3><p>{text}</p></div>
+            </article>
+          );
+        }} />
+      </section>
 
-  return (
-    <div className="mb-16 overflow-hidden rounded-3xl border border-zinc-200 bg-white p-2 shadow-xl shadow-zinc-200/50">
-      <div className="rounded-2xl border border-zinc-100 bg-white p-6">
-        
-        {/* Top Header / Business Metrics Row */}
-        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 border-b border-zinc-200 pb-6">
-          <div className="flex gap-6">
+      {ROWS.map(([n, title, text, head, items]) => (
+        <section className="wrap split" key={n} id={n === "01" ? "automation" : undefined}>
+          <div><span className="num">{n}</span><h2>{title}</h2><p className="lead">{text}</p></div>
+          <div className="mock"><h3>{head}</h3>{items.map((t) => <p key={t}><CheckCircle2 size={20} />{t}</p>)}</div>
+        </section>
+      ))}
+
+      <section className="wrap" id="process">
+        <h2>How we work with you</h2>
+        <Road />
+      </section>
+
+      <section className="wrap center">
+        <h2>Works with the tools you already use</h2>
+        <div className="tools">{TOOLS.map((t) => <div key={t}><Puzzle size={20} />{t}</div>)}</div>
+      </section>
+
+      <section className="wrap center">
+        <h2>What clients say</h2>
+        <Loop items={REVIEWS} speed={50} repeat={2} render={([user, country, rating, time, text]) => (
+          <figure className="quote">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-zinc-500">Automated Bookings</p>
-              <div className="mt-1 flex items-center gap-2 font-display text-2xl font-semibold text-zinc-900">
-                {metrics.leadsBooked} <span className="text-emerald-600 flex items-center"><Activity size={16} /></span>
+              <div className="stars" role="img" aria-label={`${rating} out of 5 stars`}>
+                {[1, 2, 3, 4, 5].map((n) => <Star key={n} size={20} fill={n <= rating ? "currentColor" : "none"} />)}
               </div>
+              <blockquote>{text}</blockquote>
             </div>
-            <div className="hidden sm:block w-px h-10 bg-zinc-200" />
-            <div className="hidden sm:block">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-zinc-500">Avg Response Time</p>
-              <div className="mt-1 font-mono text-xl text-zinc-800">{metrics.latency}</div>
-            </div>
-            <div className="hidden sm:block w-px h-10 bg-zinc-200" />
-            <div className="hidden sm:block">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-zinc-500">AI Accuracy</p>
-              <div className="mt-1 font-mono text-xl text-zinc-800">{metrics.accuracy}</div>
-            </div>
-          </div>
+            <figcaption className="meta"><span><b>{user}</b><br />{country}</span><span><Clock size={15} /> {time}</span></figcaption>
+          </figure>
+        )} />
+      </section>
 
-          <div className="flex w-full lg:w-auto items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 p-1">
-            <button onClick={() => setSelectedTab("whatsapp")} className={`flex-1 lg:flex-none flex items-center justify-center gap-2 rounded-full px-4 py-2 font-mono text-[10px] uppercase tracking-wider transition-all ${selectedTab === "whatsapp" ? "bg-white text-emerald-600 shadow-sm border border-zinc-200" : "text-zinc-500 hover:text-zinc-900"}`}>
-              <MessageSquare size={12} /> Test WhatsApp Bot
-            </button>
-            <button onClick={() => setSelectedTab("voice")} className={`flex-1 lg:flex-none flex items-center justify-center gap-2 rounded-full px-4 py-2 font-mono text-[10px] uppercase tracking-wider transition-all ${selectedTab === "voice" ? "bg-white text-emerald-600 shadow-sm border border-zinc-200" : "text-zinc-500 hover:text-zinc-900"}`}>
-              <Mic size={12} /> Test Voice AI
-            </button>
+      <section className="wrap" id="contact">
+        <div className="cta">
+          <h2>Which task do you want to stop doing?</h2>
+          <p>Tell us about it and we’ll show you how to automate it.</p>
+          <div className="row">
+            <a className="btn" href={WHATSAPP} target="_blank" rel="noreferrer"><MessageCircle size={18} />Chat on WhatsApp</a>
+            <a className="btn ghost" href={`mailto:${EMAIL}`}><Mail size={18} />Email us</a>
           </div>
         </div>
+      </section>
 
-        {/* Split Console Panels */}
-        <div className="mt-6 grid gap-6 lg:grid-cols-12">
-          
-          {/* Live Agent Interaction Feed (Left) */}
-          <div className="lg:col-span-5 rounded-2xl border border-zinc-200 bg-zinc-50 p-5 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between pb-4 border-b border-zinc-200">
-                <span className="flex items-center gap-2 font-mono text-[10px] uppercase text-zinc-500">
-                  <Terminal size={14} className="text-emerald-600" /> Live Agent Chat Feed
-                </span>
-                <span className={`flex h-2 w-2 rounded-full ${stepState > 0 ? "bg-emerald-500 animate-pulse" : "bg-zinc-300"}`} />
-              </div>
-
-              {selectedTab === "voice" ? (
-                <div className="mt-5 space-y-4">
-                  <div className="flex h-20 flex-col items-center justify-center rounded-xl border border-zinc-200 bg-white shadow-sm p-4">
-                    {stepState > 0 && stepState < 3 ? (
-                      <div className="flex items-center gap-2">
-                        <span className="w-1 rounded-full bg-emerald-500 wave-1" />
-                        <span className="w-1 rounded-full bg-emerald-500 wave-2" />
-                        <span className="w-1 rounded-full bg-emerald-500 wave-3" />
-                        <span className="w-1 rounded-full bg-emerald-500 wave-4" />
-                        <span className="w-1 rounded-full bg-emerald-500 wave-2" />
-                      </div>
-                    ) : (
-                      <span className="font-mono text-[10px] text-zinc-400">Ready for Voice Call Simulation</span>
-                    )}
-                  </div>
-                  <div className="min-h-[140px] space-y-2 overflow-y-auto font-mono text-[11px]">
-                    {voiceStream.map((msg, i) => (
-                      <div key={i} className={`p-2.5 rounded-lg border ${msg.role === "agent" ? "bg-emerald-50 border-emerald-100 text-emerald-900" : "bg-white border-zinc-200 text-zinc-700"}`}>
-                        <span className="opacity-50 block mb-1 font-bold">{msg.role === "agent" ? "Voice AI Agent" : "Customer Phone"}</span>
-                        {msg.text}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <div className="mt-5 space-y-4">
-                  <div className="min-h-[200px] space-y-3 overflow-y-auto">
-                    {waStream.map((m, idx) => (
-                      <div key={idx} className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}>
-                        <div className={`max-w-[90%] rounded-xl px-3.5 py-2.5 text-[11px] font-mono ${m.role === "user" ? "bg-emerald-600 text-white rounded-br-none shadow-sm" : "bg-white border border-zinc-200 text-zinc-800 rounded-bl-none shadow-sm"}`}>
-                          <span className="block opacity-60 mb-1 font-bold">{m.role === "user" ? "Customer" : "WhatsApp Bot"}</span>
-                          {m.text}
-                          {m.actions && (
-                            <div className="mt-2.5 flex flex-wrap gap-1.5">
-                              {m.actions.map((act, i) => (
-                                <span key={i} className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-[9px] text-emerald-700">{act}</span>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-            
-            <button
-              onClick={runSimulation}
-              disabled={isRunning}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 py-3.5 font-mono text-[11px] uppercase font-bold text-white transition-all hover:bg-zinc-800 disabled:opacity-50"
-            >
-              <Play size={12} fill="currentColor" /> {isRunning ? "Simulating Interaction..." : selectedTab === "voice" ? "Start Voice Call Demo" : "Start WhatsApp Demo"}
-            </button>
-          </div>
-
-          {/* CRM Dashboard Live (Right) */}
-          <div className="lg:col-span-7 rounded-2xl border border-zinc-200 bg-zinc-50 p-5">
-            <div className="flex items-center justify-between pb-4 border-b border-zinc-200">
-              <span className="flex items-center gap-2 font-mono text-[10px] uppercase text-zinc-500">
-                <Database size={14} className="text-emerald-600" /> Live CRM Dashboard
-              </span>
-            </div>
-
-            <div className="mt-5 space-y-3">
-              {crmLeads.map((lead) => (
-                <div key={lead.id} className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border p-4 transition-all ${lead.fresh ? "animate-entry border-emerald-300 bg-emerald-50/50" : "border-zinc-200 bg-white"}`}>
-                  <div className="flex items-center gap-3.5">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-                      <UserCheck size={18} />
-                    </div>
-                    <div>
-                      <h5 className="font-mono text-xs font-semibold text-zinc-900">{lead.name}</h5>
-                      <div className="font-mono text-[10px] text-zinc-500 mt-1">{lead.contact}</div>
-                    </div>
-                  </div>
-                  <div className="flex items-center sm:justify-end gap-5">
-                    <span className="hidden sm:inline-block font-mono text-[10px] text-zinc-500 text-right">
-                      {lead.req}<br/><span className="text-emerald-600 font-semibold">{lead.slot}</span>
-                    </span>
-                    <span className="rounded border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 font-mono text-[9px] uppercase text-zinc-600 font-semibold">
-                      {lead.channel}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+      <footer>
+        <div className="big" aria-hidden="true">Vanexta</div>
+        <div className="wrap">
+          <span className="logo">Vanexta</span>
+          <span>© 2026 Vanexta. All rights reserved.</span>
         </div>
-      </div>
-    </div>
-  );
-}
-/* ---------------------------------------------------------------------- */
-
-function Showcase() {
-  return (
-    <section className="border-y border-zinc-200 bg-white">
-      <div className="mx-auto grid max-w-6xl px-6 py-24">
-        
-        {/* Render the interactive system demo */}
-        <SystemTerminalDemo />
-
-        <div className="grid gap-16 md:grid-cols-2 md:items-center mt-12">
-          <div>
-            <h3 className="mt-3 font-display text-2xl font-semibold text-zinc-900 md:text-3xl">Your customers already live on WhatsApp.</h3>
-            <p className="mt-4 font-body text-zinc-600">Booking confirmations, payment reminders, and support — automated on the official Meta Cloud API, no third-party middleman costs.</p>
-          </div>
-          <img src={WA_IMG} alt="AI chat automation illustration" className="rounded-2xl border border-zinc-200 md:-rotate-1" />
-        </div>
-        
-        <div className="grid gap-16 md:grid-cols-2 md:items-center mt-16">
-          <img src={CRYPTO_IMG} alt="Crypto payment gateway illustration" className="order-2 rounded-2xl border border-zinc-200 md:order-1 md:rotate-1" />
-          <div className="order-1 md:order-2">
-            <p className="font-mono text-xs uppercase tracking-widest text-emerald-600">Fintech-ready</p>
-            <h3 className="mt-3 font-display text-2xl font-semibold text-zinc-900 md:text-3xl">Accept crypto without the integration headache.</h3>
-            <p className="mt-4 font-body text-zinc-600">Custom gateways that settle into your existing checkout or CRM, built and audited for your specific flow.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function CTA() {
-  return (
-    <section className="mx-auto max-w-6xl px-6 py-24">
-      <div className="relative overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900 px-8 py-16 text-center">
-        <p className="font-mono text-xs uppercase tracking-widest text-emerald-400">Free 15-minute call</p>
-        <h2 className="mt-3 font-display text-3xl font-semibold text-white md:text-4xl">Tell us what's leaking leads.<br />We'll fix it.</h2>
-        <a href="/book" className="mt-8 inline-flex items-center gap-2 rounded-full bg-emerald-500 px-7 py-3 font-body font-medium text-zinc-950 hover:bg-emerald-400 transition-colors">
-          Book your call <ArrowRight size={16} />
-        </a>
-      </div>
-    </section>
-  );
-}
-
-function Footer() {
-  return (
-    <footer className="border-t border-zinc-200 px-6 py-10">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 font-mono text-sm text-zinc-500 md:flex-row">
-        <div className="flex items-center flex-row gap-2">
-          <img className="w-12" src="./symbol.svg" alt="" />
-          <p> Vanexta ~ Karachi, Pakistan</p>
-        </div>
-        <p>© {new Date().getFullYear()} Vanexta. All rights reserved.</p>
-      </div>
-    </footer>
-  );
-}
-
-function WhatsAppButton() {
-  return (
-    <a
-      href="https://wa.me/923402368339"
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group fixed bottom-6 right-6 z-50 flex items-center rounded-full bg-emerald-500 p-3.5 text-white shadow-lg shadow-emerald-500/30 transition-all duration-300 ease-out hover:bg-emerald-600 hover:pr-5"
-      aria-label="Chat on WhatsApp"
-    >
-      <span className="absolute inset-0 -z-10 rounded-full bg-emerald-400/50" style={{ animation: "ping 2.4s cubic-bezier(0,0,0.2,1) infinite" }} />
-      <MessageCircle size={22} className="shrink-0" />
-      <span className="max-w-0 overflow-hidden whitespace-nowrap font-body text-sm font-medium transition-all duration-300 ease-out group-hover:max-w-[150px] group-hover:pl-2">
-        Chat on WhatsApp
-      </span>
-    </a>
-  );
-}
-
-export default function VanextaLanding() {
-  return (
-    <div className="min-h-screen bg-white antialiased">
-      <style>{FONTS}</style>
-      <NavBar />
-      <Hero />
-      <Services />
-      <Showcase />
-      <Marquee />
-      <CTA />
-      <Footer />
-      <WhatsAppButton />
+      </footer>
     </div>
   );
 }
